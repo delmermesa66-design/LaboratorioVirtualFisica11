@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cinemática Lab — Caída libre 1.0</title>
+  <style>
+    :root{
+      --bg:#e9eff4; --card:#ffffff; --accent:#0f6178; --muted:#5f6f7d;
+      --success:#15803d; --danger:#c43b43; --warning:#a15c00;
+      --shadow:0 8px 24px rgba(14,35,51,.10); --border:#d8e3ea;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,"Roboto Mono",monospace;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#dfe8ee 0%,var(--bg) 100%);color:#102433;padding:18px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+    .container{max-width:1220px;margin:0 auto}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+    header h1{font-size:21px;margin:0}
+    .badge{margin-left:auto;font-size:12px;color:#166534;background:#dcfce7;border:1px solid #bbf7d0;padding:6px 9px;border-radius:999px;font-weight:700}
+    .grid{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:16px}
+    .grid>* , main{min-width:0}
+    .card{background:var(--card);border-radius:10px;padding:14px;box-shadow:var(--shadow)}
+    .controls h2,.data-card h2{font-size:16px;margin:0 0 8px}
+    label{display:block;font-size:13px;margin:8px 0 4px;color:var(--muted)}
+    input[type=number],select{width:100%;padding:7px 8px;border-radius:6px;border:1px solid var(--border);background:#fff;color:#0f172a}
+    input:disabled,select:disabled{background:#f8fafc;color:#64748b}
+    .row{display:flex;gap:8px}.row .col{flex:1}
+    .buttons{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    button{background:var(--accent);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:650}
+    button.secondary{background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0}
+    button.export-xlsx{background:#0f6178;color:#fff;border:1px solid #0f6178}
+    button.template-xlsx{background:#15803d;color:#fff;border:1px solid #15803d}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .small{font-size:12px;color:var(--muted)}
+    .status{margin-top:10px;padding:8px 10px;border-radius:8px;background:#eff6ff;border:1px solid #dbeafe;font-size:12px;color:#1e3a8a;min-height:34px}
+    .formula{max-width:100%;background:#0b1020;color:#e6f0ff;padding:10px;border-radius:8px;font-family:var(--mono);font-size:12.5px;margin-top:10px;overflow:auto;line-height:1.55}
+    .formula .dim{color:#b6c8e6}
+    .scene-wrap canvas,.plot-card canvas{width:100%;display:block;border-radius:10px;border:1px solid var(--border)}
+    .scene-wrap canvas{background:#081b2b;border-color:#203e52;box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
+    .plot-card canvas{background:#fff}
+    #scene{height:300px}
+    .read-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
+    .read-panel{min-width:0}
+    .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+    .info .box{background:#f8fafc;padding:8px;border-radius:8px;border:1px solid #eef2ff;min-width:0}
+    .info .value{font-weight:750;font-variant-numeric:tabular-nums}
+    .plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+    .plot-card{background:#fff;border:1px solid #eef2ff;border-radius:10px;padding:8px}
+    .plot-title{font-weight:700;font-size:13px;margin-bottom:6px}
+    .plot-card canvas{height:190px}
+    .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:5px}
+    .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+    .data-card{margin-top:12px}
+    .table-wrap{width:100%;max-width:100%;height:190px;overflow:auto;margin-top:6px;border:1px solid #f1f5f9;border-radius:8px}
+    table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+    thead{background:#f8fafc;position:sticky;top:0;z-index:1}
+    th,td{padding:6px;border-bottom:1px solid #f1f5f9;text-align:right;font-variant-numeric:tabular-nums}
+    th:first-child,td:first-child{text-align:left}
+    footer{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.45}
+    @media (max-width:930px){.grid{grid-template-columns:1fr}.read-layout{grid-template-columns:1fr}.badge{margin-left:0}}
+    @media (max-width:520px){body{padding:10px}.row{flex-direction:column}.plots{grid-template-columns:1fr}.info{grid-template-columns:1fr 1fr}}
+    body { background: #101820; color: #eaf4fb; }
+    :root { --card:#182631; --muted:#b6c7d3; --accent:#08768c; --border:#355266; }
+    header { border-bottom:1px solid #355266; padding-bottom:12px; }
+    header h1 { color:#83e9fa; font-size:clamp(21px, 3vw, 30px); }
+    .badge { color:#ffde8d; background:#30291e; border-color:#775d29; }
+    .info .box { background:#14202a; border-color:#355266; }
+    .info .value { color:#a5edfa; }
+    .settings { margin-top:14px; }
+    .settings summary { cursor:pointer; color:#a5edfa; padding-block:8px; }
+    .graph-heading { font-size:17px; margin:18px 0 0; }
+    .plot-card,.table-wrap { background:#fff; color:#102433; }
+    .plot-card .legend { color:#41596c; }
+    button,input,select { min-height:42px; }
+    #h0 { font-size:18px; }
+    :focus-visible { outline:3px solid #ffd168; outline-offset:2px; }
+    @media (max-width:520px) { .buttons > button { flex:1 0 auto; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Cinemática Lab — Caída libre</h1>
+    <div class="badge">Modelo ideal · g = 9.81 m/s²</div>
+  </header>
+
+  <div class="grid">
+    <section class="card controls">
+      <h2>Controles del experimento</h2>
+
+      <p class="small">Suelta el objeto desde el reposo (v₀ = 0 m/s).</p>
+      <label for="h0">Altura inicial h₀ (m)</label>
+      <input id="h0" type="number" step="0.1" min="0" max="1000" value="2.0" />
+
+      <details class="settings"><summary>Ajustes de medición y visualización</summary>
+      <label for="mass">Masa m (kg)</label>
+      <input id="mass" type="number" step="0.001" min="0.001" max="100" value="0.145" />
+
+      <label for="sampleRate">Intervalo de muestreo Δt (s)</label>
+      <input id="sampleRate" type="number" step="0.01" min="0.01" max="10" value="0.02" />
+
+      <div class="row" style="margin-top:8px">
+        <div class="col">
+          <label for="ballSize">Tamaño del objeto en pantalla (px)</label>
+          <input id="ballSize" type="number" step="1" min="6" max="40" value="18" />
+        </div>
+        <div class="col">
+          <label for="simSpeed">Velocidad de reproducción (×)</label>
+          <input id="simSpeed" type="number" step="0.1" min="0.1" max="10" value="1.0" />
+        </div>
+      </div>
+
+      </details>
+      <div class="buttons">
+        <button id="startBtn">Iniciar</button>
+        <button id="pauseBtn" class="secondary" disabled>Pausar</button>
+        <button id="resetBtn" class="secondary">Reiniciar</button>
+        <button id="exportBtn" class="export-xlsx" disabled>Exportar experimento (.xlsx)</button>
+        <button id="templateBtn" class="template-xlsx">Plantilla de análisis (.xlsx)</button>
+      </div>
+      <div class="small" style="margin-top:8px"><strong>Exportar experimento</strong> crea un libro con las hojas Experimento, Datos y Gráficas. <strong>Plantilla de análisis</strong> crea un libro editable con Parametros y Datos, sin depender de archivos CSV.</div>
+
+      <div id="status" class="status" role="status">Listo. Ajusta los parámetros y pulsa “Iniciar”.</div>
+      <div class="formula" id="formulas"></div>
+      <div class="small" style="margin-top:10px">
+        Convención de signos: eje vertical positivo hacia arriba. El suelo corresponde a h = 0. Los parámetros físicos quedan bloqueados durante una corrida para mantener la validez experimental.
+      </div>
+    </section>
+
+    <main>
+      <section class="card">
+        <div class="read-layout">
+          <div class="scene-wrap"><canvas id="scene" role="img" aria-label="Caída del objeto hacia el suelo"></canvas></div>
+          <div class="read-panel">
+            <div style="font-weight:750">Lecturas en tiempo real</div>
+            <div class="info">
+              <div class="box"><div class="small">Tiempo (s)</div><div id="readTime" class="value">0.000</div></div>
+              <div class="box"><div class="small">Altura h (m)</div><div id="readHeight" class="value">2.0000</div></div>
+              <div class="box"><div class="small">Velocidad (m/s)</div><div id="readVel" class="value">0.0000</div></div>
+              <div class="box"><div class="small">Aceleración (m/s²)</div><div id="readAcc" class="value">-9.8100</div></div>
+            </div>
+            <div class="small" style="margin-top:10px">Energías</div>
+            <div class="info">
+              <div class="box"><div class="small">Ecin (J)</div><div id="readKE" class="value">0.0000</div></div>
+              <div class="box"><div class="small">Epot (J)</div><div id="readPE" class="value">0.0000</div></div>
+              <div class="box"><div class="small">Emec (J)</div><div id="readE" class="value">0.0000</div></div>
+              <div class="box"><div class="small">ΔEmec (%)</div><div id="readEnergyError" class="value">0.0000</div></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="graph-heading">Gráficas hasta el impacto</h2>
+        <div class="plots">
+          <div class="plot-card"><div class="plot-title">Altura h (m) vs tiempo t (s)</div><canvas id="plotHeight" role="img" aria-label="Altura frente al tiempo"></canvas></div>
+          <div class="plot-card"><div class="plot-title">Velocidad v (m/s) vs tiempo t (s)</div><canvas id="plotVel" role="img" aria-label="Velocidad frente al tiempo"></canvas></div>
+          <div class="plot-card"><div class="plot-title">Aceleración a (m/s²) vs tiempo t (s)</div><canvas id="plotAcc" role="img" aria-label="Aceleración frente al tiempo"></canvas></div>
+          <div class="plot-card">
+            <div class="plot-title">Energías (J) vs tiempo t (s)</div><canvas id="plotE" role="img" aria-label="Energías frente al tiempo"></canvas>
+            <div class="legend"><span><span class="dot" style="background:#06b6d4"></span>Ecin</span><span><span class="dot" style="background:#7c3aed"></span>Epot</span><span><span class="dot" style="background:#10b981"></span>Emec</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card data-card">
+        <h2>Datos recogidos</h2>
+        <div id="dataCount" class="small">Muestras registradas: 0</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>t (s)</th><th>h (m)</th><th>v (m/s)</th><th>a (m/s²)</th><th>Ecin (J)</th><th>Epot (J)</th><th>Emec (J)</th></tr></thead>
+            <tbody id="dataBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        Modelo físico: movimiento vertical en campo gravitatorio uniforme, sin resistencia del aire, con g = 9.81 m/s². La gráfica de posición se denomina “altura”, no “distancia recorrida”. El muestreo exportado se calcula analíticamente en múltiplos exactos de Δt y se añade el instante exacto de impacto.
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+'use strict';
+const G = 9.81;
+const EPS = 1e-10;
+const MAX_TABLE_ROWS = 250;
+const MAX_PLOT_POINTS = 1400;
+// ===== XLSX ENGINE AUTONOMO (sin librerias externas) =====
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const enc=new TextEncoder();
+
+function xmlEsc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+function u16(n){const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,n,true);return b;}
+function u32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n>>>0,true);return b;}
+function joinBytes(parts){let n=0;for(const p of parts)n+=p.length;const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length;}return out;}
+let CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){CRC_TABLE=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);CRC_TABLE[n]=c>>>0;}}
+  let c=0xFFFFFFFF;for(const x of bytes)c=CRC_TABLE[(c^x)&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;
+}
+function dosStamp(d=new Date()){
+  const year=Math.max(1980,d.getFullYear());
+  return {time:((d.getHours()&31)<<11)|((d.getMinutes()&63)<<5)|((Math.floor(d.getSeconds()/2))&31),date:(((year-1980)&127)<<9)|(((d.getMonth()+1)&15)<<5)|(d.getDate()&31)};
+}
+function makeZip(fileMap){
+  const locals=[],centrals=[];let offset=0;const stamp=dosStamp();
+  for(const [name,content] of Object.entries(fileMap)){
+    const nb=enc.encode(name),data=typeof content==='string'?enc.encode(content):content,crc=crc32(data);
+    const local=joinBytes([u32(0x04034b50),u16(20),u16(0),u16(0),u16(stamp.time),u16(stamp.date),u32(crc),u32(data.length),u32(data.length),u16(nb.length),u16(0),nb,data]);
+    const central=joinBytes([u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(stamp.time),u16(stamp.date),u32(crc),u32(data.length),u32(data.length),u16(nb.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),nb]);
+    locals.push(local);centrals.push(central);offset+=local.length;
+  }
+  const cd=joinBytes(centrals);const eocd=joinBytes([u32(0x06054b50),u16(0),u16(0),u16(centrals.length),u16(centrals.length),u32(cd.length),u32(offset),u16(0)]);
+  return joinBytes([...locals,cd,eocd]);
+}
+function inlineCell(ref,text,s=0){return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xmlEsc(text)}</t></is></c>`;}
+function numCell(ref,value,s=0){const v=Number.isFinite(Number(value))?Number(value):0;return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;}
+function formulaCell(ref,formula,s=0){return `<c r="${ref}" s="${s}"><f>${xmlEsc(formula)}</f></c>`;}
+function rowXml(r,cells,height=null){return `<row r="${r}"${height?` ht="${height}" customHeight="1"`:''}>${cells.join('')}</row>`;}
+function sheetXml(rows,{cols='',merge='',autoFilter='',freeze='',drawing=false,extra=''}={}){
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetViews><sheetView workbookViewId="0">${freeze}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows.join('')}</sheetData>${merge}${autoFilter}${extra}${drawing?'<drawing r:id="rId1"/>':''}</worksheet>`;
+}
+function workbookXml(sheetNames){
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="24000" windowHeight="14000"/></bookViews><sheets>${sheetNames.map((n,i)=>`<sheet name="${xmlEsc(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/></workbook>`;
+}
+function workbookRels(sheetCount){
+  let rels='';for(let i=0;i<sheetCount;i++)rels+=`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`;
+  rels+=`<Relationship Id="rId${sheetCount+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`;
+}
+function stylesXml(){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="3"><numFmt numFmtId="164" formatCode="0.000000"/><numFmt numFmtId="165" formatCode="0.0000"/><numFmt numFmtId="166" formatCode="0.000E+00"/></numFmts>
+<fonts count="4"><font><sz val="11"/><name val="Aptos"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="15"/><name val="Aptos Display"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Aptos"/></font><font><b/><color rgb="FF16324F"/><sz val="11"/><name val="Aptos"/></font></fonts>
+<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF16324F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F6178"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF3F7"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD8E3EA"/></left><right style="thin"><color rgb="FFD8E3EA"/></right><top style="thin"><color rgb="FFD8E3EA"/></top><bottom style="thin"><color rgb="FFD8E3EA"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="10">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="3" fillId="5" borderId="1" xfId="0"/>
+<xf numFmtId="164" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0"/>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;}
+function rootRels(){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>`;}
+function coreXml(title){const now=new Date().toISOString();return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(title)}</dc:title><dc:creator>Simulador de movimiento vertical</dc:creator><cp:lastModifiedBy>Simulador de movimiento vertical</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;}
+function appXml(sheetNames){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Microsoft Excel Compatible</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop><HeadingPairs><vt:vector size="2" baseType="variant"><vt:variant><vt:lpstr>Worksheets</vt:lpstr></vt:variant><vt:variant><vt:i4>${sheetNames.length}</vt:i4></vt:variant></vt:vector></HeadingPairs><TitlesOfParts><vt:vector size="${sheetNames.length}" baseType="lpstr">${sheetNames.map(n=>`<vt:lpstr>${xmlEsc(n)}</vt:lpstr>`).join('')}</vt:vector></TitlesOfParts><Company></Company><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc><HyperlinksChanged>false</HyperlinksChanged><AppVersion>16.0300</AppVersion></Properties>`;}
+function contentTypes(sheetCount,chartCount=0,hasDrawing=false){
+  let o=`<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>`;
+  for(let i=1;i<=sheetCount;i++)o+=`<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+  if(hasDrawing)o+=`<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`;
+  for(let i=1;i<=chartCount;i++)o+=`<Override PartName="/xl/charts/chart${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${o}</Types>`;
+}
+function baseFiles(sheetNames){return {'_rels/.rels':rootRels(),'docProps/core.xml':coreXml('Movimiento vertical'),'docProps/app.xml':appXml(sheetNames),'xl/workbook.xml':workbookXml(sheetNames),'xl/_rels/workbook.xml.rels':workbookRels(sheetNames.length),'xl/styles.xml':stylesXml()};}
+function chartTitle(text){return `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="es-CO" sz="1200" b="1"/><a:t>${xmlEsc(text)}</a:t></a:r></a:p></c:rich></c:tx><c:layout/><c:overlay val="0"/></c:title>`;}
+function axisTitle(text){return `<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="es-CO" sz="950"/><a:t>${xmlEsc(text)}</a:t></a:r></a:p></c:rich></c:tx><c:layout/><c:overlay val="0"/></c:title>`;}
+function scatterChartXml({title,xRange,series,xTitle='Tiempo, t (s)',yTitle='',legend=false,axBase=100000}){
+  const serXml=series.map((s,i)=>`<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:v>${xmlEsc(s.name)}</c:v></c:tx><c:spPr><a:ln w="22000"><a:solidFill><a:srgbClr val="${s.color}"/></a:solidFill></a:ln></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:xVal><c:numRef><c:f>${xmlEsc(xRange)}</c:f></c:numRef></c:xVal><c:yVal><c:numRef><c:f>${xmlEsc(s.range)}</c:f></c:numRef></c:yVal><c:smooth val="0"/></c:ser>`).join('');
+  const xId=axBase+1,yId=axBase+2;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:date1904 val="0"/><c:lang val="es-CO"/><c:roundedCorners val="0"/><c:chart>${chartTitle(title)}<c:autoTitleDeleted val="0"/><c:plotArea><c:layout/><c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${serXml}<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbls><c:axId val="${xId}"/><c:axId val="${yId}"/></c:scatterChart><c:valAx><c:axId val="${xId}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/>${axisTitle(xTitle)}<c:numFmt formatCode="0.00" sourceLinked="0"/><c:majorTickMark val="out"/><c:tickLblPos val="nextTo"/><c:crossAx val="${yId}"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/></c:valAx><c:valAx><c:axId val="${yId}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/>${axisTitle(yTitle)}<c:numFmt formatCode="0.00" sourceLinked="0"/><c:majorGridlines/><c:majorTickMark val="out"/><c:tickLblPos val="nextTo"/><c:crossAx val="${xId}"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/></c:valAx></c:plotArea>${legend?'<c:legend><c:legendPos val="b"/><c:layout/><c:overlay val="0"/></c:legend>':''}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/><c:showDLblsOverMax val="0"/></c:chart></c:chartSpace>`;
+}
+function drawingXml(){
+  const anchors=[[0,2,8,20],[9,2,17,20],[0,21,8,39],[9,21,17,39]];
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors.map((a,i)=>`<xdr:twoCellAnchor><xdr:from><xdr:col>${a[0]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${a[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${a[2]}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${a[3]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i+2}" name="Gráfico ${i+1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId${i+1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`).join('')}</xdr:wsDr>`;
+}
+function drawingRels(){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${[1,2,3,4].map(i=>`<Relationship Id="rId${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${i}.xml"/>`).join('')}</Relationships>`;}
+function sheetDrawingRel(){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>`;}
+function modeText(mode){return mode==='drop'?'Caída libre':mode==='up'?'Lanzamiento vertical hacia arriba':'Lanzamiento vertical hacia abajo';}
+function phaseText(phase){return phase==='running'?'En marcha':phase==='paused'?'Pausado':phase==='finished'?'Finalizado':'Preparado';}
+function buildExperimentWorkbook(p,rowsData,phaseName){
+  const sheetNames=['Experimento','Datos','Gráficas'];const files=baseFiles(sheetNames);const data=rowsData.length?rowsData:[{t:0,h:p.h0,v:p.v0,a:-G,KE:.5*p.m*p.v0*p.v0,PE:p.m*G*p.h0,E:.5*p.m*p.v0*p.v0+p.m*G*p.h0}];
+  const ti=(p.v0+Math.sqrt(p.v0*p.v0+2*G*p.h0))/G;const hmax=p.v0>0?p.h0+p.v0*p.v0/(2*G):p.h0;const vi=p.v0-G*ti;const E0=.5*p.m*p.v0*p.v0+p.m*G*p.h0;const last=data[data.length-1];const err=E0===0?0:(last.E-E0)/E0*100;
+  const er=[];er.push(rowXml(1,[inlineCell('A1','REPORTE DEL EXPERIMENTO: MOVIMIENTO VERTICAL',1)],24));er.push(rowXml(3,[inlineCell('A3','Parámetro',2),inlineCell('B3','Valor',2),inlineCell('C3','Unidad',2),inlineCell('D3','Descripción',2)]));
+  const expRows=[['Modo',modeText(p.mode),'—','Configuración seleccionada'],['Altura inicial h₀',p.h0,'m','Posición inicial respecto del suelo'],['Velocidad inicial v₀',p.v0,'m/s','Positiva hacia arriba'],['Gravedad g',G,'m/s²','Campo gravitatorio uniforme'],['Masa m',p.m,'kg','Masa del objeto'],['Intervalo de muestreo Δt',p.sampleRate,'s','Separación temporal de los registros'],['Estado de la corrida',phaseText(phaseName),'—','Estado al momento de exportar'],['Muestras registradas',data.length,'—','Cantidad de filas de datos']];
+  expRows.forEach((r,i)=>{const rr=i+4;er.push(rowXml(rr,[inlineCell(`A${rr}`,r[0],3),(typeof r[1]==='number'?numCell(`B${rr}`,r[1],5):inlineCell(`B${rr}`,r[1],0)),inlineCell(`C${rr}`,r[2],0),inlineCell(`D${rr}`,r[3],9)]));});
+  er.push(rowXml(14,[inlineCell('A14','Resultados físicos',2),inlineCell('B14','Valor',2),inlineCell('C14','Unidad',2),inlineCell('D14','Interpretación',2)]));
+  const res=[['Tiempo teórico de impacto',ti,'s','Solución exacta de h(t)=0'],['Altura máxima',hmax,'m','Máximo de la trayectoria ideal'],['Velocidad de impacto',vi,'m/s','Velocidad inmediatamente antes del contacto'],['Energía mecánica inicial',E0,'J','Ecin(0)+Epot(0)'],['Energía mecánica último registro',last.E,'J','Valor en la última muestra exportada'],['Error relativo de energía',err,'%','Debe ser ≈ 0 en el modelo ideal'],['Tiempo del último registro',last.t,'s','Duración efectivamente exportada']];
+  res.forEach((r,i)=>{const rr=i+15;er.push(rowXml(rr,[inlineCell(`A${rr}`,r[0],3),numCell(`B${rr}`,r[1],i===5?7:5),inlineCell(`C${rr}`,r[2]),inlineCell(`D${rr}`,r[3],9)]));});
+  const expCols='<cols><col min="1" max="1" width="29" customWidth="1"/><col min="2" max="2" width="18" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="44" customWidth="1"/></cols>';
+  files['xl/worksheets/sheet1.xml']=sheetXml(er,{cols:expCols,merge:'<mergeCells count="1"><mergeCell ref="A1:D1"/></mergeCells>',freeze:'<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>'});
+
+  const dr=[];dr.push(rowXml(1,[inlineCell('A1','DATOS DE LA CORRIDA',1)],24));dr.push(rowXml(3,['Tiempo t (s)','Altura h (m)','Velocidad v (m/s)','Aceleración a (m/s²)','Ecin (J)','Epot (J)','Emec (J)','ΔEmec (%)'].map((h,i)=>inlineCell(String.fromCharCode(65+i)+'3',h,2))));
+  data.forEach((s,i)=>{const r=i+4;const e=E0===0?0:(s.E-E0)/E0*100;dr.push(rowXml(r,[numCell(`A${r}`,s.t,5),numCell(`B${r}`,s.h,5),numCell(`C${r}`,s.v,5),numCell(`D${r}`,s.a,5),numCell(`E${r}`,s.KE,5),numCell(`F${r}`,s.PE,5),numCell(`G${r}`,s.E,5),numCell(`H${r}`,e,7)]));});
+  const dataCols='<cols><col min="1" max="8" width="20" customWidth="1"/></cols>';const endRow=data.length+3;
+  files['xl/worksheets/sheet2.xml']=sheetXml(dr,{cols:dataCols,merge:'<mergeCells count="1"><mergeCell ref="A1:H1"/></mergeCells>',autoFilter:`<autoFilter ref="A3:H${endRow}"/>`,freeze:'<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>'});
+
+  const gr=[rowXml(1,[inlineCell('A1','GRÁFICAS DEL EXPERIMENTO',1)],24),rowXml(2,[inlineCell('A2','Gráficas XY generadas automáticamente a partir de la hoja Datos.',9)])];
+  files['xl/worksheets/sheet3.xml']=sheetXml(gr,{cols:'<cols><col min="1" max="18" width="12" customWidth="1"/></cols>',merge:'<mergeCells count="2"><mergeCell ref="A1:R1"/><mergeCell ref="A2:R2"/></mergeCells>',drawing:true});
+  files['xl/worksheets/_rels/sheet3.xml.rels']=sheetDrawingRel();files['xl/drawings/drawing1.xml']=drawingXml();files['xl/drawings/_rels/drawing1.xml.rels']=drawingRels();
+  const xr=`Datos!$A$4:$A$${endRow}`;
+  files['xl/charts/chart1.xml']=scatterChartXml({title:'Altura vs tiempo',xRange:xr,yTitle:'Altura, h (m)',axBase:110000,series:[{name:'Altura h',range:`Datos!$B$4:$B$${endRow}`,color:'0B74DE'}]});
+  files['xl/charts/chart2.xml']=scatterChartXml({title:'Velocidad vs tiempo',xRange:xr,yTitle:'Velocidad, v (m/s)',axBase:120000,series:[{name:'Velocidad v',range:`Datos!$C$4:$C$${endRow}`,color:'EF4444'}]});
+  files['xl/charts/chart3.xml']=scatterChartXml({title:'Aceleración vs tiempo',xRange:xr,yTitle:'Aceleración, a (m/s²)',axBase:130000,series:[{name:'Aceleración a',range:`Datos!$D$4:$D$${endRow}`,color:'F59E0B'}]});
+  files['xl/charts/chart4.xml']=scatterChartXml({title:'Energías vs tiempo',xRange:xr,yTitle:'Energía (J)',legend:true,axBase:140000,series:[{name:'Ecin',range:`Datos!$E$4:$E$${endRow}`,color:'06B6D4'},{name:'Epot',range:`Datos!$F$4:$F$${endRow}`,color:'7C3AED'},{name:'Emec',range:`Datos!$G$4:$G$${endRow}`,color:'10B981'}]});
+  files['[Content_Types].xml']=contentTypes(3,4,true);return makeZip(files);
+}
+function buildAnalysisTemplateWorkbook(p){
+  const sheetNames=['Parametros','Datos'];const files=baseFiles(sheetNames);const pr=[];
+  pr.push(rowXml(1,[inlineCell('A1','PLANTILLA DE ANÁLISIS: MOVIMIENTO VERTICAL',1)],24));pr.push(rowXml(3,[inlineCell('A3','Parámetro',2),inlineCell('B3','Valor editable',2),inlineCell('C3','Unidad',2),inlineCell('D3','Descripción',2)]));
+  const vals=[['Modo de lanzamiento',modeText(p.mode),'—','Texto descriptivo; no interviene directamente en las fórmulas'],['Altura inicial h₀',p.h0,'m','Editar esta celda'],['Velocidad inicial v₀',p.v0,'m/s','Arriba positiva; abajo negativa'],['Gravedad g',G,'m/s²','Puede modificarse para comparar otros campos gravitatorios'],['Masa m',p.m,'kg','Editar esta celda'],['Intervalo de muestreo Δt',p.sampleRate,'s','Editar esta celda']];
+  vals.forEach((x,i)=>{const r=i+4;pr.push(rowXml(r,[inlineCell(`A${r}`,x[0],3),(typeof x[1]==='number'?numCell(`B${r}`,x[1],4):inlineCell(`B${r}`,x[1],8)),inlineCell(`C${r}`,x[2]),inlineCell(`D${r}`,x[3],9)]));});
+  pr.push(rowXml(12,[inlineCell('A12','Magnitudes calculadas',2),inlineCell('B12','Resultado',2),inlineCell('C12','Unidad',2),inlineCell('D12','Fórmula',2)]));
+  const derived=[['Tiempo de impacto','=($B$6+SQRT($B$6^2+2*$B$7*$B$5))/$B$7','s','h(t)=0'],['Altura máxima','=IF($B$6>0,$B$5+$B$6^2/(2*$B$7),$B$5)','m','hmax=h₀+v₀²/(2g)'],['Energía mecánica inicial','=0.5*$B$8*$B$6^2+$B$8*$B$7*$B$5','J','E=½mv²+mgh']];
+  derived.forEach((x,i)=>{const r=i+13;pr.push(rowXml(r,[inlineCell(`A${r}`,x[0],3),formulaCell(`B${r}`,x[1].slice(1),5),inlineCell(`C${r}`,x[2]),inlineCell(`D${r}`,x[3],9)]));});
+  pr.push(rowXml(18,[inlineCell('A18','Uso recomendado',3),inlineCell('B18','Edite únicamente las celdas amarillas B4:B9. La hoja Datos se recalcula al abrir Excel. Para graficar, use gráficos de dispersión (XY) con la columna Tiempo como eje X.',9)]));
+  files['xl/worksheets/sheet1.xml']=sheetXml(pr,{cols:'<cols><col min="1" max="1" width="29" customWidth="1"/><col min="2" max="2" width="22" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="54" customWidth="1"/></cols>',merge:'<mergeCells count="2"><mergeCell ref="A1:D1"/><mergeCell ref="B18:D19"/></mergeCells>',freeze:'<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>'});
+
+  const dr=[];dr.push(rowXml(1,[inlineCell('A1','DATOS CALCULADOS PARA ANÁLISIS',1)],24));dr.push(rowXml(3,['Tiempo t (s)','Altura h (m)','Velocidad v (m/s)','Aceleración a (m/s²)','Ecin (J)','Epot (J)','Emec (J)','ΔEmec (%)'].map((h,i)=>inlineCell(String.fromCharCode(65+i)+'3',h,2))));
+  const maxDataRows=5002;for(let r=4;r<=maxDataRows+3;r++){
+    if(r===4){dr.push(rowXml(r,[numCell('A4',0,5),formulaCell('B4','MAX(0,Parametros!$B$5+Parametros!$B$6*A4-0.5*Parametros!$B$7*A4^2)',5),formulaCell('C4','Parametros!$B$6-Parametros!$B$7*A4',5),formulaCell('D4','-Parametros!$B$7',5),formulaCell('E4','0.5*Parametros!$B$8*C4^2',5),formulaCell('F4','Parametros!$B$8*Parametros!$B$7*B4',5),formulaCell('G4','E4+F4',5),formulaCell('H4','IF(Parametros!$B$15=0,0,(G4-Parametros!$B$15)/Parametros!$B$15*100)',7)]));}
+    else{const prev=r-1;dr.push(rowXml(r,[formulaCell(`A${r}`,`IF(A${prev}="","",IF(A${prev}>=Parametros!$B$13,"",MIN(A${prev}+Parametros!$B$9,Parametros!$B$13)))`,5),formulaCell(`B${r}`,`IF(A${r}="","",MAX(0,Parametros!$B$5+Parametros!$B$6*A${r}-0.5*Parametros!$B$7*A${r}^2))`,5),formulaCell(`C${r}`,`IF(A${r}="","",Parametros!$B$6-Parametros!$B$7*A${r})`,5),formulaCell(`D${r}`,`IF(A${r}="","",-Parametros!$B$7)`,5),formulaCell(`E${r}`,`IF(A${r}="","",0.5*Parametros!$B$8*C${r}^2)`,5),formulaCell(`F${r}`,`IF(A${r}="","",Parametros!$B$8*Parametros!$B$7*B${r})`,5),formulaCell(`G${r}`,`IF(A${r}="","",E${r}+F${r})`,5),formulaCell(`H${r}`,`IF(A${r}="","",IF(Parametros!$B$15=0,0,(G${r}-Parametros!$B$15)/Parametros!$B$15*100))`,7)]));}
+  }
+  files['xl/worksheets/sheet2.xml']=sheetXml(dr,{cols:'<cols><col min="1" max="8" width="20" customWidth="1"/></cols>',merge:'<mergeCells count="1"><mergeCell ref="A1:H1"/></mergeCells>',autoFilter:`<autoFilter ref="A3:H${maxDataRows+3}"/>`,freeze:'<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>'});
+  files['[Content_Types].xml']=contentTypes(2,0,false);return makeZip(files);
+}
+function downloadXlsx(bytes,filename){const blob=new Blob([bytes],{type:XLSX_MIME});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+// ===== END XLSX ENGINE =====
+
+
+const $ = id => document.getElementById(id);
+const h0El=$('h0'), massEl=$('mass'), sampleRateEl=$('sampleRate');
+const ballSizeEl=$('ballSize'), simSpeedEl=$('simSpeed');
+const startBtn=$('startBtn'), pauseBtn=$('pauseBtn'), resetBtn=$('resetBtn'), exportBtn=$('exportBtn'), templateBtn=$('templateBtn');
+const statusEl=$('status'), formulasDiv=$('formulas'), dataCount=$('dataCount'), dataBody=$('dataBody');
+const readTime=$('readTime'), readHeight=$('readHeight'), readVel=$('readVel'), readAcc=$('readAcc');
+const readKE=$('readKE'), readPE=$('readPE'), readE=$('readE'), readEnergyError=$('readEnergyError');
+
+const scene=$('scene'), plotHeight=$('plotHeight'), plotVel=$('plotVel'), plotAcc=$('plotAcc'), plotE=$('plotE');
+const sctx=scene.getContext('2d'), phctx=plotHeight.getContext('2d'), pvctx=plotVel.getContext('2d'), pactx=plotAcc.getContext('2d'), pectx=plotE.getContext('2d');
+const canvases=[scene,plotHeight,plotVel,plotAcc,plotE];
+
+let phase='ready'; // ready | running | paused | finished
+let t=0;
+let simParams=null;
+let samples=[];
+let nextSampleTime=0;
+let lastTimestamp=null;
+let lastPlotRefresh=0;
+let currentState=null;
+
+
+function finiteNumber(el, fallback, min=-Infinity, max=Infinity){
+  let x=Number(el.value);
+  if(!Number.isFinite(x)) x=fallback;
+  x=Math.min(max,Math.max(min,x));
+  el.value=String(x);
+  return x;
+}
+
+function readPhysicsParams(){
+  const h0=finiteNumber(h0El,2,0,1000);
+  const m=finiteNumber(massEl,0.145,0.001,100);
+  const sampleRate=finiteNumber(sampleRateEl,0.02,0.01,10);
+  return {mode:'drop',h0,v0:0,m,sampleRate};
+}
+
+function visualParams(){
+  return {
+    ballSize:finiteNumber(ballSizeEl,18,6,40),
+    simSpeed:finiteNumber(simSpeedEl,1,0.1,10)
+  };
+}
+
+function impactTime(p){
+  return (p.v0 + Math.sqrt(p.v0*p.v0 + 2*G*p.h0))/G;
+}
+
+function stateAt(time,p){
+  const ti=Math.max(0,time);
+  let h=p.h0+p.v0*ti-0.5*G*ti*ti;
+  if(Math.abs(h)<1e-9) h=0;
+  const v=p.v0-G*ti;
+  const a=-G;
+  const KE=0.5*p.m*v*v;
+  const PE=p.m*G*Math.max(0,h);
+  const E=KE+PE;
+  return {t:ti,h:Math.max(0,h),v,a,KE,PE,E};
+}
+
+function initialEnergy(p){
+  return 0.5*p.m*p.v0*p.v0+p.m*G*p.h0;
+}
+
+function energyErrorPct(s,p){
+  const e0=initialEnergy(p);
+  if(Math.abs(e0)<EPS) return 0;
+  return 100*(s.E-e0)/e0;
+}
+
+function updateFormulas(){
+  const p=readPhysicsParams();
+  const ti=impactTime(p);
+  const e0=initialEnergy(p);
+  formulasDiv.innerHTML=
+    '<strong>Modelo sin rozamiento</strong><br>'+
+    '<span class="dim">Posición:</span> h(t)=h₀−½gt²<br>'+
+    '<span class="dim">Velocidad:</span> v(t)=−gt<br>'+
+    '<span class="dim">Aceleración:</span> a(t)=−g<br>'+
+    '<span class="dim">Impacto:</span> t=√(2h₀/g) = <strong>'+ti.toFixed(4)+' s</strong><br>'+
+    '<span class="dim">Energía mecánica inicial:</span> '+e0.toFixed(5)+' J';
+}
+
+function lockPhysics(locked){
+  h0El.disabled=locked; massEl.disabled=locked; sampleRateEl.disabled=locked;
+}
+
+function setStatus(message,type='info'){
+  const styles={info:['#eff6ff','#dbeafe','#1e3a8a'],success:['#f0fdf4','#bbf7d0','#166534'],warning:['#fff7ed','#fed7aa','#9a3412']};
+  const s=styles[type]||styles.info;
+  statusEl.textContent=message; statusEl.style.background=s[0]; statusEl.style.borderColor=s[1]; statusEl.style.color=s[2];
+}
+
+function resizeCanvas(canvas){
+  const rect=canvas.getBoundingClientRect();
+  const dpr=Math.max(1,window.devicePixelRatio||1);
+  const w=Math.max(1,Math.round(rect.width));
+  const h=Math.max(1,Math.round(rect.height));
+  if(canvas.width!==Math.round(w*dpr) || canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  }
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  canvas._logicalWidth=w; canvas._logicalHeight=h;
+}
+
+function resizeAllCanvases(){
+  canvases.forEach(resizeCanvas);
+  drawCurrent();
+  refreshPlots();
+}
+
+function dims(c){return {w:c._logicalWidth||c.clientWidth||400,h:c._logicalHeight||c.clientHeight||200};}
+
+function drawScene(s,p){
+  const ctx=sctx,{w,h}=dims(scene);
+  ctx.clearRect(0,0,w,h);
+
+  // Fondo profesional oscuro para maximizar el contraste con la pelota.
+  const bg=ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'#071827');
+  bg.addColorStop(0.58,'#0d2b40');
+  bg.addColorStop(1,'#12384c');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+
+  const margin={top:18,bottom:28,left:48,right:18};
+  const availH=Math.max(40,h-margin.top-margin.bottom);
+  const peak=p.v0>0?p.h0+p.v0*p.v0/(2*G):p.h0;
+  const maxDisplayH=Math.max(peak,1);
+  const displayTop=maxDisplayH*1.12;
+  const scaleY=availH/displayTop;
+  const groundY=h-margin.bottom;
+
+  ctx.strokeStyle='rgba(174,220,235,.22)';ctx.fillStyle='#c9dce7';ctx.lineWidth=1;ctx.font='11px Arial';ctx.textAlign='right';
+  for(let i=0;i<=5;i++){
+    const val=displayTop*i/5;
+    const y=groundY-val*scaleY;
+    ctx.beginPath();ctx.moveTo(margin.left,y);ctx.lineTo(w-margin.right,y);ctx.stroke();
+    ctx.fillText(val.toFixed(displayTop<10?1:0)+' m',margin.left-6,y+4);
+  }
+
+  // Suelo en grafito azulado.
+  ctx.fillStyle='#263b4a';ctx.fillRect(0,groundY+2,w,h-groundY);
+  ctx.strokeStyle='#8fb1c2';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(0,groundY);ctx.lineTo(w,groundY);ctx.stroke();
+
+  const x=margin.left+(w-margin.left-margin.right)/2;
+  const ballPx=visualParams().ballSize;
+  const y=Math.min(groundY,Math.max(margin.top,groundY-s.h*scaleY));
+
+  // Pelota rojo coral brillante: alto contraste sobre el fondo azul oscuro.
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+  const grd=ctx.createRadialGradient(x-ballPx*.32,y-ballPx*.32,2,x,y,ballPx*1.15);
+  grd.addColorStop(0,'#fff8f3');
+  grd.addColorStop(.28,'#ff9a78');
+  grd.addColorStop(.68,'#f25555');
+  grd.addColorStop(1,'#b91f34');
+  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(x,y,ballPx,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle='#7f1726';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,ballPx*.9,Math.PI*.15,Math.PI*.85);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,ballPx*.98,0,Math.PI*2);ctx.stroke();
+}
+
+function decimate(data){
+  if(data.length<=MAX_PLOT_POINTS) return data;
+  const step=Math.ceil(data.length/MAX_PLOT_POINTS), out=[];
+  for(let i=0;i<data.length;i+=step) out.push(data[i]);
+  if(out[out.length-1]!==data[data.length-1]) out.push(data[data.length-1]);
+  return out;
+}
+
+function plotSeries(ctx,canvas,series,{includeZero=true}={}){
+  const {w:W,h:H}=dims(canvas), margin={l:48,r:12,t:10,b:28};
+  const w=Math.max(10,W-margin.l-margin.r), h=Math.max(10,H-margin.t-margin.b);
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  let tmin=Infinity,tmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for(const s of series){for(const p of s.data){if(Number.isFinite(p.t)&&Number.isFinite(p.y)){tmin=Math.min(tmin,p.t);tmax=Math.max(tmax,p.t);ymin=Math.min(ymin,p.y);ymax=Math.max(ymax,p.y);}}}
+  if(!Number.isFinite(tmin)){tmin=0;tmax=1;ymin=0;ymax=1;}
+  if(includeZero){ymin=Math.min(ymin,0);ymax=Math.max(ymax,0);}
+  const tr=tmax-tmin,yr=ymax-ymin;
+  const tpad=tr*.05||.25,ypad=yr*.12||.5;
+  tmin-=tpad;tmax+=tpad;ymin-=ypad;ymax+=ypad;
+
+  ctx.font='11px Arial';ctx.lineWidth=1;ctx.strokeStyle='#f1f5f9';ctx.fillStyle='#64748b';ctx.textAlign='right';
+  const nY=4;
+  for(let i=0;i<=nY;i++){
+    const yy=margin.t+h*i/nY,val=ymax-(ymax-ymin)*i/nY;
+    ctx.beginPath();ctx.moveTo(margin.l,yy);ctx.lineTo(margin.l+w,yy);ctx.stroke();ctx.fillText(val.toFixed(2),margin.l-6,yy+4);
+  }
+  ctx.strokeStyle='#cbd5e1';ctx.beginPath();ctx.moveTo(margin.l,margin.t);ctx.lineTo(margin.l,margin.t+h);ctx.lineTo(margin.l+w,margin.t+h);ctx.stroke();
+  ctx.fillStyle='#334155';ctx.textAlign='center';ctx.fillText('t (s)',margin.l+w/2,H-7);
+  ctx.fillText(tmin.toFixed(2),margin.l,margin.t+h+16);ctx.fillText(tmax.toFixed(2),margin.l+w,margin.t+h+16);
+
+  for(const s of series){
+    if(!s.data.length) continue;
+    ctx.beginPath();ctx.strokeStyle=s.color;ctx.lineWidth=s.width||2;let first=true;
+    for(const p of s.data){
+      const x=margin.l+(p.t-tmin)/(tmax-tmin)*w;
+      const y=margin.t+(ymax-p.y)/(ymax-ymin)*h;
+      if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+}
+
+function refreshPlots(){
+  const d=decimate(samples);
+  plotSeries(phctx,plotHeight,[{data:d.map(s=>({t:s.t,y:s.h})),color:'#0b74de'}]);
+  plotSeries(pvctx,plotVel,[{data:d.map(s=>({t:s.t,y:s.v})),color:'#ef4444'}]);
+  plotSeries(pactx,plotAcc,[{data:d.map(s=>({t:s.t,y:s.a})),color:'#f59e0b'}]);
+  plotSeries(pectx,plotE,[
+    {data:d.map(s=>({t:s.t,y:s.KE})),color:'#06b6d4'},
+    {data:d.map(s=>({t:s.t,y:s.PE})),color:'#7c3aed'},
+    {data:d.map(s=>({t:s.t,y:s.E})),color:'#10b981'}
+  ]);
+}
+
+function updateReadouts(s){
+  readTime.textContent=s.t.toFixed(3);readHeight.textContent=s.h.toFixed(4);readVel.textContent=s.v.toFixed(4);readAcc.textContent=s.a.toFixed(4);
+  readKE.textContent=s.KE.toFixed(4);readPE.textContent=s.PE.toFixed(4);readE.textContent=s.E.toFixed(4);
+  readEnergyError.textContent=(simParams?energyErrorPct(s,simParams):0).toExponential(2);
+}
+
+function addSample(s){
+  const last=samples[samples.length-1];
+  if(last && Math.abs(last.t-s.t)<1e-9) return;
+  samples.push(s);dataCount.textContent='Muestras registradas: '+samples.length;exportBtn.disabled=false;
+  const row=document.createElement('tr');
+  const vals=[s.t.toFixed(3),s.h.toFixed(5),s.v.toFixed(5),s.a.toFixed(5),s.KE.toFixed(5),s.PE.toFixed(5),s.E.toFixed(5)];
+  row.innerHTML=vals.map(v=>'<td>'+v+'</td>').join('');dataBody.appendChild(row);
+  while(dataBody.children.length>MAX_TABLE_ROWS) dataBody.removeChild(dataBody.firstChild);
+}
+
+function drawCurrent(){
+  const p=simParams||readPhysicsParams();
+  const s=currentState||stateAt(0,p);
+  drawScene(s,p);
+}
+
+function clearExperimentData(){
+  samples=[];dataBody.innerHTML='';dataCount.textContent='Muestras registradas: 0';exportBtn.disabled=true;t=0;nextSampleTime=0;lastTimestamp=null;lastPlotRefresh=0;
+}
+
+function previewReady(){
+  if(phase!=='ready') return;
+  simParams=null;const p=readPhysicsParams();currentState=stateAt(0,p);updateReadouts(currentState);updateFormulas();drawCurrent();refreshPlots();
+}
+
+function finishExperiment(){
+  phase='finished';startBtn.disabled=true;pauseBtn.disabled=true;lockPhysics(true);
+  setStatus('Impacto registrado. Experimento finalizado. Pulsa “Reiniciar” para modificar parámetros o comenzar otra corrida.','success');
+  refreshPlots();
+}
+
+function advance(dtReal){
+  if(phase!=='running') return;
+  const speed=visualParams().simSpeed;
+  const dt=Math.min(0.25,Math.max(0,dtReal))*speed;
+  const ti=impactTime(simParams);
+  const newT=Math.min(t+dt,ti);
+
+  while(nextSampleTime<=newT+EPS && nextSampleTime<ti-EPS){
+    addSample(stateAt(nextSampleTime,simParams));
+    nextSampleTime+=simParams.sampleRate;
+  }
+
+  t=newT;currentState=stateAt(t,simParams);updateReadouts(currentState);drawCurrent();
+
+  if(t>=ti-EPS){
+    t=ti;currentState=stateAt(t,simParams);addSample(currentState);updateReadouts(currentState);drawCurrent();finishExperiment();
+  }
+}
+
+function animate(ts){
+  if(lastTimestamp===null) lastTimestamp=ts;
+  const dt=(ts-lastTimestamp)/1000;lastTimestamp=ts;
+  if(phase==='running'){
+    advance(dt);
+    if(ts-lastPlotRefresh>=100){refreshPlots();lastPlotRefresh=ts;}
+  }
+  requestAnimationFrame(animate);
+}
+
+startBtn.addEventListener('click',()=>{
+  if(phase==='finished') return;
+  if(phase==='ready'){
+    simParams=readPhysicsParams();clearExperimentData();
+    currentState=stateAt(0,simParams);addSample(currentState);nextSampleTime=simParams.sampleRate;
+    updateReadouts(currentState);updateFormulas();lockPhysics(true);
+    const ti=impactTime(simParams);
+    if(ti<=EPS){finishExperiment();return;}
+  }
+  phase='running';lastTimestamp=null;startBtn.disabled=true;pauseBtn.disabled=false;startBtn.textContent='Continuar';
+  setStatus('Simulación en marcha. Los datos se registran en tiempos exactos de muestreo.','info');
+});
+
+pauseBtn.addEventListener('click',()=>{
+  if(phase!=='running') return;
+  phase='paused';startBtn.disabled=false;pauseBtn.disabled=true;startBtn.textContent='Continuar';lastTimestamp=null;
+  setStatus('Simulación pausada. Los parámetros físicos permanecen bloqueados para conservar la misma corrida.','warning');
+});
+
+resetBtn.addEventListener('click',()=>{
+  phase='ready';clearExperimentData();lockPhysics(false);startBtn.disabled=false;pauseBtn.disabled=true;startBtn.textContent='Iniciar';
+  simParams=null;currentState=null;setStatus('Listo. Ajusta los parámetros y pulsa “Iniciar”.','info');previewReady();
+});
+
+function exportExperimentXlsx(){
+  if(!samples.length){alert('No hay datos para exportar. Inicia una corrida primero.');return;}
+  const p=simParams||readPhysicsParams();
+  const bytes=buildExperimentWorkbook(p,samples,phase);
+  const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+  downloadXlsx(bytes,'experimento_caida_libre_'+stamp+'.xlsx');
+  setStatus('Libro Excel generado: Experimento, Datos y Gráficas. Cada variable quedó en columnas independientes y las gráficas XY están preparadas automáticamente.','success');
+}
+function exportAnalysisTemplateXlsx(){
+  const p=simParams||readPhysicsParams();
+  const bytes=buildAnalysisTemplateWorkbook(p);
+  downloadXlsx(bytes,'plantilla_analisis_caida_libre.xlsx');
+  setStatus('Plantilla de análisis generada. Edite las celdas amarillas de Parametros; la hoja Datos se recalculará automáticamente en Excel.','success');
+}
+exportBtn.addEventListener('click',exportExperimentXlsx);
+templateBtn.addEventListener('click',exportAnalysisTemplateXlsx);
+
+[h0El,massEl,sampleRateEl].forEach(el=>el.addEventListener('change',previewReady));
+[ballSizeEl,simSpeedEl].forEach(el=>el.addEventListener('change',()=>{visualParams();drawCurrent();}));
+window.addEventListener('resize',resizeAllCanvases);
+
+
+requestAnimationFrame(()=>{resizeAllCanvases();previewReady();requestAnimationFrame(animate);});
+</script>
+</body>
+</html>
