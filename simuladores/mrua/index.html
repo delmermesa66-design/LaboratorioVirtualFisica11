@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinemática Lab — MRUA</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+  <script defer src="didactica.js"></script>
+</head>
+<body>
+  <header id="top">
+    <div><small>Cinemática Lab</small><h1>Movimiento rectilíneo uniformemente acelerado</h1></div>
+    <nav aria-label="Secciones del simulador"><a href="#pista">Simulación</a><a href="#graficas">Gráficas</a><a href="#didactica">Actividad</a></nav>
+  </header>
+  <main>
+    <div class="experiment">
+<section id="pista"><div class="heading"><h2>Pista experimental</h2></div><canvas id="track" aria-label="Carrito sobre pista rectilínea"></canvas><div class="readouts"><div><small>Tiempo</small><strong id="clock"></strong></div><div><small>Posición</small><strong id="positionNow"></strong></div><div><small>Velocidad</small><strong id="velocityNow"></strong></div></div><label>Tiempo simulado <input id="seek" type="range" min="0" max="4" step=".01" value="0"></label><p id="status" role="status"></p><div class="controls playback"><button id="start">▶ Iniciar</button><button id="pause">Ⅱ Pausar</button><button id="reset">↻ Reiniciar</button><label>Reproducción <select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></section>
+<section id="parametros"><h2>Parámetros del ensayo</h2><label class="parameter">Posición inicial x₀ (m)<input id="x0" type="number" min="-100" max="100" step="1" value="0"></label><label class="parameter">Velocidad inicial v₀ (m/s)<input id="v" type="number" min="-20" max="20" step="1" value="2"></label><label class="parameter">Aceleración constante a (m/s²)<input id="a" type="number" min="-10" max="10" step="0.5" value="3"></label><div id="equation" class="equation"></div><p class="muted">v(t) = v₀ + at · a(t) = a</p><label>Duración (s)<select id="duration"><option selected>4</option><option>10</option><option>20</option><option>30</option><option>60</option></select></label><p class="muted">Cambiar los parámetros físicos reinicia el ensayo.</p><label><input id="vectors" type="checkbox" checked> Vectores de velocidad y aceleración</label><label><input id="trail" type="checkbox" checked> Rastro a intervalos de 1 s</label><label><input id="slope" type="checkbox" checked> Triángulo en v(t)</label></section>
+    </div>
+    <div class="data-tools">
+      <section><h2>Magnitudes del movimiento</h2><div id="metrics" class="metrics"></div></section>
+<section><h2>Adquisición de datos</h2><label>Intervalo de muestreo (s)<select id="sample"><option>0.1</option><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>5</option></select></label><p class="muted">Muestras en tiempo simulado. Cambiar el intervalo recalcula la tabla; no altera el movimiento.</p><button id="xlsx">Exportar Excel (.xlsx)</button><p class="muted" id="exportStatus" role="status"></p></section>
+    </div>
+<section id="graficas"><div class="heading"><h2 class="x">Posición frente al tiempo</h2><button data-png="graph">PNG</button></div><canvas id="graph" aria-label="Gráfica posición tiempo"></canvas><p id="analysis"></p></section><div class="plots"><section><div class="heading"><h2 class="v">Velocidad frente al tiempo</h2><button data-png="graphV">PNG</button></div><canvas id="graphV" aria-label="Gráfica velocidad tiempo"></canvas><p id="analysisV"></p></section><section><div class="heading"><h2 class="a">Aceleración frente al tiempo</h2><button data-png="graphA">PNG</button></div><canvas id="graphA" aria-label="Gráfica aceleración tiempo"></canvas><p id="analysisA"></p></section></div><section><div class="heading"><h2>Registro de datos simulados</h2><span id="sampleCount"></span><button id="allPng">PNG de las tres gráficas</button></div><p class="muted">Muestras uniformes desde t = 0 hasta el último instante de muestreo alcanzado. Al retroceder el tiempo se actualiza el registro.</p><div class="tableWrap" tabindex="0" aria-label="Tabla de datos"><table><thead><tr><th>t (s)</th><th class="x">x (m)</th><th class="v">v (m/s)</th><th class="a">a (m/s²)</th><th>Δx (m)</th><th>d (m)</th><th>Rapidez (m/s)</th></tr></thead><tbody id="samples"></tbody></table></div></section>
+<section id="didactica" class="didactic"><div class="heading"><h2>Laboratorio de aprendizaje autónomo</h2><a class="studyLink" href="#top" id="backSim">Volver a la simulación ↑</a></div>
+<p class="muted">Predice → experimenta → interpreta → evalúa. Datos del modelo ideal, no de sensores físicos.</p>
+<details open><summary>1 · Fundamentos científicos y matemáticos</summary><div class="studyGrid">
+<div><h3 class="x">Posición</h3><p>x(t) = x₀ + v₀t + ½at²</p><p>La pendiente de la tangente indica la velocidad instantánea.</p></div>
+<div><h3 class="v">Velocidad</h3><p>v(t) = v₀ + at</p><p>El área algebraica de v(t) da el desplazamiento. El área de |v(t)| da la distancia.</p></div>
+<div><h3 class="a">Aceleración</h3><p>a(t) = a</p><p>Su valor es la pendiente de v(t). El área bajo a(t) da el cambio de velocidad.</p></div>
+</div></details>
+<details open><summary>2 · Guías interactivas y predicción</summary><label>Experiencia <select id="labChoice"><option value="0">A · Aumento de rapidez</option><option value="1">B · Cambio de sentido</option><option value="2">C · Aceleración cero</option></select></label> <button id="loadLab">Preparar ensayo</button><p id="labPrompt"></p><p class="muted">Primero registra tu predicción; después inicia el ensayo en la pista. Al finalizar, vuelve aquí para contrastarla.</p><div class="studyGrid"><label>Posición final prevista (m)<input id="predX" type="number" step="any"></label><label>Desplazamiento previsto (m)<input id="predD" type="number" step="any"></label></div><div class="controls"><button id="savePred">Registrar predicción</button><button id="checkPred">Contrastar con el ensayo</button></div><p id="predStatus" role="status"></p><label>Explica tu resultado <textarea id="labNote" rows="3" maxlength="1000" placeholder="Relaciona las huellas del carrito con las gráficas."></textarea></label></details>
+<details><summary>3 · Interpretación de gráficas y retos</summary><div id="challenges"></div></details>
+<details><summary>4 · Evaluación estilo Saber 11</summary><p class="muted">Preguntas originales de práctica, no oficiales del ICFES.</p><div id="quiz"></div><button id="gradeQuiz">Calificar evaluación</button><p id="quizStatus" role="status"></p></details>
+<details open><summary>5 · Informe y continuidad de la práctica</summary><label>Conclusiones <textarea id="conclusion" maxlength="1500" rows="3" placeholder="¿Qué relación hay entre el movimiento y las tres gráficas?"></textarea></label><div class="controls"><button id="reportPDF">Informe PDF / Imprimir</button><button id="saveJSON">Guardar práctica JSON</button><button id="openJSON">Cargar práctica JSON</button><input type="file" id="practiceFile" accept=".json,application/json" hidden></div><p id="practiceStatus" role="status"></p></details></section>
+  </main>
+  <footer>Física · Grado 11 · I.E.T.I. Gustavo Jiménez</footer>
+</body>
+</html>
