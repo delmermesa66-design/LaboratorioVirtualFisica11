@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="Laboratorio virtual para estudiar masa, volumen, densidad y flotación."
+  >
+
+  <title>Laboratorio Virtual de Fluidos</title>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- =====================================================
+       ENCABEZADO
+       ===================================================== -->
+
+  <header class="barra-superior">
+
+    <div class="identidad-laboratorio">
+      <div class="icono-principal" aria-hidden="true">
+        💧
+      </div>
+
+      <div>
+        <h1>Laboratorio Virtual de Fluidos</h1>
+
+        <p>
+          Explora la relación entre masa, volumen,
+          densidad y flotación.
+        </p>
+      </div>
+    </div>
+
+    <div class="acciones-superiores">
+
+      <button
+        id="botonReiniciar"
+        class="boton secundario"
+        type="button"
+      >
+        Reiniciar
+      </button>
+
+      <a
+        class="boton secundario"
+        href="../../index.html"
+      >
+        Volver a la plataforma
+      </a>
+
+    </div>
+
+  </header>
+
+
+  <!-- =====================================================
+       CONTENIDO PRINCIPAL
+       ===================================================== -->
+
+  <main class="contenedor-principal">
+
+    <!-- Panel de control -->
+
+    <aside class="panel-controles">
+
+      <section class="tarjeta-panel">
+
+        <div class="encabezado-panel">
+          <span class="numero-etapa">1</span>
+
+          <div>
+            <h2>Selecciona una sustancia</h2>
+
+            <p>
+              Compara sus propiedades físicas.
+            </p>
+          </div>
+        </div>
+
+        <label for="selectorSustancia">
+          Sustancia
+        </label>
+
+        <select id="selectorSustancia">
+
+          <option value="agua">
+            Agua
+          </option>
+
+          <option value="aceite">
+            Aceite
+          </option>
+
+          <option value="alcohol">
+            Alcohol
+          </option>
+
+          <option value="aluminio">
+            Aluminio
+          </option>
+
+          <option value="hierro">
+            Hierro
+          </option>
+
+          <option value="cobre">
+            Cobre
+          </option>
+
+          <option value="madera">
+            Madera
+          </option>
+
+          <option value="hielo">
+            Hielo
+          </option>
+
+        </select>
+
+      </section>
+
+
+      <!-- Masa -->
+
+      <section class="tarjeta-panel">
+
+        <div class="encabezado-panel">
+          <span class="numero-etapa">2</span>
+
+          <div>
+            <h2>Modifica la masa</h2>
+
+            <p>
+              Observa cómo cambia el volumen calculado.
+            </p>
+          </div>
+        </div>
+
+        <label for="controlMasa">
+          Masa:
+          <strong id="valorMasa">500 g</strong>
+        </label>
+
+        <input
+          id="controlMasa"
+          type="range"
+          min="50"
+          max="2000"
+          step="10"
+          value="500"
+        >
+
+        <div class="limites-control">
+          <span>50 g</span>
+          <span>2000 g</span>
+        </div>
+
+      </section>
+
+
+      <!-- Medio líquido -->
+
+      <section class="tarjeta-panel">
+
+        <div class="encabezado-panel">
+          <span class="numero-etapa">3</span>
+
+          <div>
+            <h2>Selecciona el líquido</h2>
+
+            <p>
+              El líquido determina la flotación.
+            </p>
+          </div>
+        </div>
+
+        <label for="selectorLiquido">
+          Líquido del recipiente
+        </label>
+
+        <select id="selectorLiquido">
+
+          <option value="agua">
+            Agua
+          </option>
+
+          <option value="aceite">
+            Aceite
+          </option>
+
+          <option value="alcohol">
+            Alcohol
+          </option>
+
+          <option value="glicerina">
+            Glicerina
+          </option>
+
+        </select>
+
+      </section>
+
+    </aside>
+
+
+    <!-- Zona de simulación -->
+
+    <section class="zona-simulacion">
+
+      <div class="cabecera-simulacion">
+
+        <div>
+          <p class="etiqueta-seccion">
+            Experimento virtual
+          </p>
+
+          <h2>Densidad y flotación</h2>
+        </div>
+
+        <span
+          id="estadoExperimento"
+          class="indicador-estado"
+        >
+          Listo para experimentar
+        </span>
+
+      </div>
+
+
+      <!-- Escenario -->
+
+      <div class="escenario">
+
+        <div class="zona-balanza">
+
+          <h3>Balanza digital</h3>
+
+          <div class="balanza">
+
+            <div
+              id="objetoBalanza"
+              class="objeto-muestra"
+              aria-label="Objeto colocado sobre la balanza"
+            >
+              <span id="simboloObjeto">
+                H₂O
+              </span>
+            </div>
+
+            <div class="plataforma-balanza"></div>
+
+            <div class="pantalla-balanza">
+              <span id="lecturaBalanza">
+                500 g
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div class="zona-recipiente">
+
+          <h3>Recipiente con líquido</h3>
+
+          <div class="recipiente">
+
+            <div
+              id="liquidoVisual"
+              class="liquido"
+            ></div>
+
+            <div
+              id="objetoFlotante"
+              class="objeto-flotante"
+              aria-label="Objeto dentro del líquido"
+            >
+              <span id="textoObjeto">
+                H₂O
+              </span>
+            </div>
+            
+<!-- Indicadores de las fuerzas físicas -->
+<div class="indicadores-fuerzas" id="indicadoresFuerzas">
+  <div class="flecha-fuerza flecha-empuje" id="flechaEmpuje">
+    <span class="vector-grafico vector-arriba"></span>
+    <span id="valorEmpuje">E = 0,00 N</span>
+  </div>
+
+  <div class="flecha-fuerza flecha-peso" id="flechaPeso">
+    <span class="vector-grafico vector-abajo"></span>
+    <span id="valorPeso">P = 0,00 N</span>
+  </div>
+</div>
+
+
+            <div class="escala-recipiente">
+
+              <span>1000 mL</span>
+              <span>750 mL</span>
+              <span>500 mL</span>
+              <span>250 mL</span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Resultados -->
+
+      <section class="resultados">
+
+        <article class="resultado">
+
+          <span class="nombre-magnitud">
+            Masa
+          </span>
+
+          <strong id="resultadoMasa">
+            500 g
+          </strong>
+
+          <small id="resultadoMasaSI">
+            0.500 kg
+          </small>
+
+        </article>
+
+
+        <article class="resultado">
+
+          <span class="nombre-magnitud">
+            Volumen
+          </span>
+
+          <strong id="resultadoVolumen">
+            500 cm³
+          </strong>
+
+          <small id="resultadoVolumenSI">
+            0.000500 m³
+          </small>
+
+        </article>
+
+
+        <article class="resultado">
+
+          <span class="nombre-magnitud">
+            Densidad
+          </span>
+
+          <strong id="resultadoDensidad">
+            1.00 g/cm³
+          </strong>
+
+          <small id="resultadoDensidadSI">
+            1000 kg/m³
+          </small>
+
+        </article>
+
+
+        <article class="resultado destacado">
+
+          <span class="nombre-magnitud">
+            Comportamiento
+          </span>
+
+          <strong id="resultadoFlotacion">
+            Equilibrio
+          </strong>
+
+          <small id="explicacionFlotacion">
+            Tiene la misma densidad que el agua.
+          </small>
+
+        </article>
+
+      </section>
+
+
+      <!-- Correspondencia física -->
+
+      <section class="correspondencia">
+
+        <div>
+
+          <p class="etiqueta-seccion">
+            Correspondencia teoría–simulación
+          </p>
+
+          <h2>Relación entre las magnitudes</h2>
+
+        </div>
+
+        <div class="ecuaciones">
+
+          <article class="ecuacion">
+
+            <h3>Densidad</h3>
+
+            <p class="formula">
+              ρ = m ÷ V
+            </p>
+
+            <p>
+              La densidad es la razón entre la masa
+              y el volumen de una sustancia.
+            </p>
+
+          </article>
+
+
+          <article class="ecuacion">
+
+            <h3>Volumen</h3>
+
+            <p class="formula">
+              V = m ÷ ρ
+            </p>
+
+            <p>
+              Al conocer la masa y la densidad,
+              se puede calcular el volumen.
+            </p>
+
+          </article>
+
+
+          <article class="ecuacion">
+
+            <h3>Criterio de flotación</h3>
+
+            <p class="formula">
+              ρ<sub>objeto</sub>
+              comparada con
+              ρ<sub>líquido</sub>
+            </p>
+
+            <p>
+              El objeto flota, queda en equilibrio
+              o se hunde según la comparación de densidades.
+            </p>
+
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- Actividad para estudiantes -->
+
+      <section class="actividad">
+
+        <div>
+
+          <p class="etiqueta-seccion">
+            Actividad de análisis
+          </p>
+
+          <h2>Registra y explica</h2>
+
+        </div>
+
+        <ol>
+
+          <li>
+            Selecciona tres sustancias diferentes.
+          </li>
+
+          <li>
+            Registra la masa, el volumen y la densidad.
+          </li>
+
+          <li>
+            Compara la densidad del objeto con la del líquido.
+          </li>
+
+          <li>
+            Explica por qué el objeto flota o se hunde.
+          </li>
+
+        </ol>
+
+      </section>
+
+    </section>
+
+  </main>
+
+
+  <!-- =====================================================
+       PIE DE PÁGINA
+       ===================================================== -->
+
+  <footer class="pie-pagina">
+
+    <p>
+      Laboratorio Virtual de Física 11
+    </p>
+
+    <p>
+      Módulo de masa, volumen, densidad y flotación
+    </p>
+
+  </footer>
+
+<script src="../../assets/js/motorFisica.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
